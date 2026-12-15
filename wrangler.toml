@@ -1,0 +1,21 @@
+name = "veldwatch-sa"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "dist"
+
+# Cloudflare KV Namespace for Zero-Downtime Persistent Telemetry Caching
+# Create via: npx wrangler kv:namespace create "VELDWATCH_KV"
+# and replace the placeholder ID below before deploying to production.
+[[kv_namespaces]]
+binding = "VELDWATCH_KV"
+id = "c6cfe91253fb401c916aee2d03e5e24e"
+preview_id = "14695462f2664b9f8d6482534a9813c1"
+
+[vars]
+APP_NAME = "VELDWATCH: South African Environmental & Crisis Observatory"
+DEFAULT_CACHE_TTL_SECONDS = "2700"
+CJCM_ALIGNMENT_URL = "https://cjcm.org.za"
+
+# Optional secret API keys: set `NASA_FIRMS_MAP_KEY` in `.dev.vars` locally,
+# or use `wrangler pages secret put NASA_FIRMS_MAP_KEY` in Cloudflare.
+# - NASA_FIRMS_MAP_KEY
+# - SAWS_API_TOKEN

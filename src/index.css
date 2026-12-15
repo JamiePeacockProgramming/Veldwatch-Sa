@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  :root {
+    --surface-base: #f8f7f4;
+    --surface-card: #ffffff;
+    --surface-subtle: #f1efe9;
+    --border-hairline: #e2dfd7;
+    --text-primary: #14171a;
+    --text-secondary: #4a5159;
+    --text-muted: #707780;
+  }
+
+  .dark {
+    --surface-base: #0c1014;
+    --surface-card: #12171d;
+    --surface-subtle: #182028;
+    --border-hairline: #232d37;
+    --text-primary: #f2efe9;
+    --text-secondary: #a6b0ba;
+    --text-muted: #76828e;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--surface-base);
+    color: var(--text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Custom MapLibre overrides for institutional precision */
+.maplibregl-ctrl-group {
+  background: var(--surface-card) !important;
+  border: 1px solid var(--border-hairline) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+  border-radius: 6px !important;
+}
+
+.maplibregl-ctrl-group button {
+  border-color: var(--border-hairline) !important;
+}
+
+.dark .maplibregl-ctrl-group button span {
+  filter: invert(0.9);
+}
+
+.maplibregl-popup-content {
+  background: var(--surface-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 6px !important;
+  padding: 10px 12px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14) !important;
+  font-family: var(--font-sans) !important;
+}
+
+.maplibregl-popup-tip {
+  display: none !important;
+}
+
+/* Basemap attribution (e.g. Esri) is a compact expandable pill in the
+   bottom-left corner, stacked with the scale control and offset from the
+   centered snapshot scrubber (which sits above this strip) — credits remain
+   one click away without covering the bottom of the map. */
+.maplibregl-ctrl-attrib {
+  background: var(--surface-card) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  font-size: 10px !important;
+  line-height: 1.5 !important;
+  max-width: min(92vw, 540px);
+  padding: 1px 6px !important;
+}
+
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  border-radius: 9999px;
+  padding: 2px 7px !important;
+}
+
+.maplibregl-ctrl-attrib-inner {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: inherit !important;
+}
+
+/* Thin institutional scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(112, 119, 128, 0.25);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(112, 119, 128, 0.45);
+}
