@@ -292,9 +292,14 @@ export const DataLabPanel: React.FC<DataLabPanelProps> = ({
 
         const features = rows
           .map((r, idx) => {
-            const lat = Number(r[latKey]);
-            const lng = Number(r[lngKey]);
-            if (Number.isNaN(lat) || Number.isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+            const latRaw = r[latKey];
+            const lngRaw = r[lngKey];
+            if (String(latRaw ?? '').trim() === '' || String(lngRaw ?? '').trim() === '') {
+              return null;
+            }
+            const lat = Number(latRaw);
+            const lng = Number(lngRaw);
+            if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
               return null;
             }
             const props: Record<string, string | number | null> = {};
@@ -351,9 +356,24 @@ export const DataLabPanel: React.FC<DataLabPanelProps> = ({
           .map((feat, idx) => {
             const geom = feat.geometry;
             if (!geom) return null;
+            const toValidPair = (a: unknown, b: unknown): [number, number] | null => {
+              if (a === null || a === undefined || a === '' || b === null || b === undefined || b === '') {
+                return null;
+              }
+              const lng = Number(a);
+              const lat = Number(b);
+              return Number.isFinite(lng) &&
+                Number.isFinite(lat) &&
+                lng >= -180 &&
+                lng <= 180 &&
+                lat >= -90 &&
+                lat <= 90
+                ? [lng, lat]
+                : null;
+            };
             let coords: [number, number] | null = null;
             if (geom.type === 'Point' && Array.isArray(geom.coordinates)) {
-              coords = [Number(geom.coordinates[0]), Number(geom.coordinates[1])];
+              coords = toValidPair(geom.coordinates[0], geom.coordinates[1]);
             } else if (
               geom.type === 'Polygon' &&
               Array.isArray(geom.coordinates) &&
@@ -361,9 +381,9 @@ export const DataLabPanel: React.FC<DataLabPanelProps> = ({
               Array.isArray(geom.coordinates[0][0])
             ) {
               const firstPt = geom.coordinates[0][0] as number[];
-              coords = [Number(firstPt[0]), Number(firstPt[1])];
+              coords = toValidPair(firstPt[0], firstPt[1]);
             }
-            if (!coords || Number.isNaN(coords[0]) || Number.isNaN(coords[1])) return null;
+            if (!coords) return null;
 
             const props: Record<string, string | number | null> = {};
             for (const [k, v] of Object.entries(feat.properties ?? {})) {

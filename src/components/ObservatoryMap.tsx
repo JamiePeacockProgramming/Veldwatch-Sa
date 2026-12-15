@@ -547,6 +547,19 @@ function buildMapStyle(isDark: boolean): StyleSpecification {
   };
 }
 
+function isValidLngLat(lng: unknown, lat: unknown): boolean {
+  return (
+    typeof lng === 'number' &&
+    typeof lat === 'number' &&
+    Number.isFinite(lng) &&
+    Number.isFinite(lat) &&
+    lng >= -180 &&
+    lng <= 180 &&
+    lat >= -90 &&
+    lat <= 90
+  );
+}
+
 export const ObservatoryMap: React.FC<ObservatoryMapProps> = ({
   darkMode,
   selectedProvince,
@@ -576,6 +589,7 @@ export const ObservatoryMap: React.FC<ObservatoryMapProps> = ({
   const [isZoomedIn, setIsZoomedIn] = useState(false);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [mapBootError, setMapBootError] = useState<string | null>(null);
 
   const stationGeoJson = useMemo(() => {
     return {
@@ -617,7 +631,9 @@ export const ObservatoryMap: React.FC<ObservatoryMapProps> = ({
   const eonetGeoJson = useMemo(() => {
     return {
       type: 'FeatureCollection' as const,
-      features: events.map((ev) => ({
+      features: events
+        .filter((ev) => isValidLngLat(ev.coordinates?.[0], ev.coordinates?.[1]))
+        .map((ev) => ({
         type: 'Feature' as const,
         properties: {
           id: ev.id,
@@ -641,7 +657,9 @@ export const ObservatoryMap: React.FC<ObservatoryMapProps> = ({
     const features = byodDatasets
       .filter((d) => d.visibleOnMap)
       .flatMap((ds) =>
-        ds.features.map((f) => ({
+        ds.features
+          .filter((f) => isValidLngLat(f.lng, f.lat))
+          .map((f) => ({
           type: 'Feature' as const,
           properties: {
             datasetName: ds.fileName,
@@ -667,6 +685,25 @@ export const ObservatoryMap: React.FC<ObservatoryMapProps> = ({
   // Initialize MapLibre once
   useEffect(() => {
     if (!mapContainerRef.current) return;
+
+    // Preflight: the MapLibre constructor throws when WebGL is unavailable,
+    // which would otherwise blank the whole app during bootstrap.
+    try {
+      const probe = document.createElement('canvas');
+      const gl = probe.getContext('webgl2') ?? probe.getContext('webgl');
+      if (!gl) {
+        setMapBootError(
+          'WebGL is unavailable in this browser, so the satellite map cannot start. Telemetry panels and analytics remain usable — try a WebGL-capable browser or enable hardware acceleration.'
+        );
+        return;
+      }
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    } catch {
+      setMapBootError(
+        'WebGL is unavailable in this browser, so the satellite map cannot start. Telemetry panels and analytics remain usable — try a WebGL-capable browser or enable hardware acceleration.'
+      );
+      return;
+    }
 
     const map = new MapLibreMap({
       container: mapContainerRef.current,
@@ -1012,6 +1049,14 @@ export const ObservatoryMap: React.FC<ObservatoryMapProps> = ({
     >
       {/* MapLibre WebGL Viewport */}
       <div ref={mapContainerRef} className="h-full w-full" />
+
+      {mapBootError && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center p-6">
+          <div className="max-w-md rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)]/95 p-4 text-center shadow-sm backdrop-blur-sm">
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{mapBootError}</p>
+          </div>
+        </div>
+      )}
 
       {/* Top-Left Scientific Layer Control Panel */}
       <div className="pointer-events-auto absolute left-3 top-3 z-10 w-64 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)]/95 shadow-sm backdrop-blur-sm">

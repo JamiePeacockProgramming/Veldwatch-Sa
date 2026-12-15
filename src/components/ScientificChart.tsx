@@ -35,12 +35,22 @@ export const ScientificChart: React.FC<ScientificChartProps> = ({
   const chartRef = useRef<echarts.ECharts | null>(null);
   const [showCite, setShowCite] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [chartError, setChartError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
-    const instance = echarts.init(containerRef.current, undefined, {
-      renderer: 'canvas',
-    });
+    let instance: echarts.ECharts;
+    try {
+      instance = echarts.init(containerRef.current, undefined, {
+        renderer: 'canvas',
+      });
+    } catch (err) {
+      console.error('Chart init failed:', err);
+      setChartError(
+        'Chart could not start in this browser (canvas unavailable). The analytics panels remain usable.'
+      );
+      return;
+    }
     chartRef.current = instance;
 
     const resizeObserver = new ResizeObserver(() => {
@@ -61,27 +71,31 @@ export const ScientificChart: React.FC<ScientificChartProps> = ({
     const borderColor = darkMode ? '#232d37' : '#e2dfd7';
     const bgTooltip = darkMode ? '#12171d' : '#ffffff';
 
-    chartRef.current.setOption(
-      {
-        backgroundColor: 'transparent',
-        textStyle: {
-          fontFamily: '"Plus Jakarta Sans", sans-serif',
-          color: textColor,
-        },
-        tooltip: {
-          backgroundColor: bgTooltip,
-          borderColor,
-          borderWidth: 1,
+    try {
+      chartRef.current.setOption(
+        {
+          backgroundColor: 'transparent',
           textStyle: {
-            color: darkMode ? '#f2efe9' : '#14171a',
-            fontSize: 12,
-            fontFamily: '"JetBrains Mono", monospace',
+            fontFamily: '"Plus Jakarta Sans", sans-serif',
+            color: textColor,
           },
+          tooltip: {
+            backgroundColor: bgTooltip,
+            borderColor,
+            borderWidth: 1,
+            textStyle: {
+              color: darkMode ? '#f2efe9' : '#14171a',
+              fontSize: 12,
+              fontFamily: '"JetBrains Mono", monospace',
+            },
+          },
+          ...option,
         },
-        ...option,
-      },
-      { notMerge: true }
-    );
+        { notMerge: true }
+      );
+    } catch (err) {
+      console.error('Chart render failed:', err);
+    }
   }, [option, darkMode]);
 
   const handleDownloadPng = () => {
@@ -204,6 +218,11 @@ export const ScientificChart: React.FC<ScientificChartProps> = ({
 
       <div className="p-2">
         <div ref={containerRef} style={{ height: `${height}px`, width: '100%' }} />
+        {chartError && (
+          <p className="px-2 pb-2 font-mono text-[11px] text-amber-700 dark:text-amber-400">
+            {chartError}
+          </p>
+        )}
       </div>
     </div>
   );
