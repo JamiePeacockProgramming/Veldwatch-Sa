@@ -484,10 +484,15 @@ export const DataLabPanel: React.FC<DataLabPanelProps> = ({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="block font-mono text-[11px] font-medium text-[var(--text-secondary)]">
+              <label
+                htmlFor="dataset-scope"
+                className="block font-mono text-[11px] font-medium text-[var(--text-secondary)]"
+              >
                 Dataset Scope
               </label>
               <select
+                id="dataset-scope"
+                name="dataset-scope"
                 value={exportScope}
                 onChange={(e) => setExportScope(e.target.value as ExportScope)}
                 className="mt-1 w-full rounded border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
@@ -499,10 +504,15 @@ export const DataLabPanel: React.FC<DataLabPanelProps> = ({
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] font-medium text-[var(--text-secondary)]">
+              <label
+                htmlFor="output-format"
+                className="block font-mono text-[11px] font-medium text-[var(--text-secondary)]"
+              >
                 Output Format
               </label>
               <select
+                id="output-format"
+                name="output-format"
                 value={exportScope === 'sa-geojson' ? 'geojson' : exportFormat}
                 onChange={(e) => setExportFormat(e.target.value as ExportFormat)}
                 disabled={exportScope === 'sa-geojson'}
@@ -515,8 +525,13 @@ export const DataLabPanel: React.FC<DataLabPanelProps> = ({
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+          <label
+            htmlFor="include-citation-bundle"
+            className="flex items-center gap-2 text-xs text-[var(--text-secondary)]"
+          >
             <input
+              id="include-citation-bundle"
+              name="include-citation-bundle"
               type="checkbox"
               checked={includeProvenanceBundle}
               onChange={(e) => setIncludeProvenanceBundle(e.target.checked)}
@@ -588,11 +603,17 @@ export const DataLabPanel: React.FC<DataLabPanelProps> = ({
               CSV requires <code>lat</code> / <code>latitude</code> and <code>lng</code> /{' '}
               <code>longitude</code> columns. Processed 100% locally in browser memory.
             </p>
-            <label className="mt-3 cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1.5 font-mono text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-base)]">
+            <label
+              htmlFor="byod-file-upload"
+              className="mt-3 cursor-pointer rounded border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1.5 font-mono text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-base)]"
+            >
               Select Local File
               <input
+                id="byod-file-upload"
+                name="byod-file-upload"
                 type="file"
                 accept=".csv,.geojson,.json"
+                aria-label="Upload BYOD dataset file (.csv or .geojson)"
                 className="hidden"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -646,8 +667,11 @@ export const DataLabPanel: React.FC<DataLabPanelProps> = ({
                     </div>
                     {ds.numericColumns.length > 0 && (
                       <div className="mt-1 flex items-center gap-1.5 font-mono text-[10px] text-[var(--text-muted)]">
-                        <span>Chart Metric:</span>
+                        <label htmlFor={`byod-chart-metric-${ds.id}`}>Chart Metric:</label>
                         <select
+                          id={`byod-chart-metric-${ds.id}`}
+                          name="byod-chart-metric"
+                          aria-label={`Chart metric column for ${ds.fileName}`}
                           value={ds.selectedMetricColumn ?? ''}
                           onChange={(e) => onChangeByodMetric(ds.id, e.target.value)}
                           className="rounded border border-[var(--border-hairline)] bg-[var(--surface-card)] px-1.5 py-0.5 text-[10px] text-[var(--text-primary)]"

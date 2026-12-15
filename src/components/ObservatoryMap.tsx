@@ -1106,6 +1106,8 @@ export const ObservatoryMap: React.FC<ObservatoryMapProps> = ({
                   className="flex w-full items-start gap-2.5 px-3 py-2 text-left transition hover:bg-[var(--surface-subtle)]"
                 >
                   <input
+                    id={`layer-toggle-${layer.id}`}
+                    name={`layer-${layer.id}`}
                     type="checkbox"
                     checked={enabled}
                     readOnly
@@ -1222,6 +1224,8 @@ export const ObservatoryMap: React.FC<ObservatoryMapProps> = ({
 
         <div className="flex min-w-[140px] flex-1 items-center gap-2">
           <input
+            id="snapshot-scrubber"
+            name="snapshot-scrubber"
             type="range"
             min={0}
             max={Math.max(0, snapshotHistory.length - 1)}

@@ -59,7 +59,10 @@ export const GlossaryPanel: React.FC = () => {
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[var(--text-muted)]" />
           <input
+            id="glossary-search"
+            name="glossary-search"
             type="text"
+            aria-label="Search glossary formulas, symbols, or terms"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search formula, symbol, or term..."

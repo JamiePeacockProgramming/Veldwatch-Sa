@@ -311,6 +311,8 @@ export const SimulationLab: React.FC<SimulationLabProps> = ({
                   </span>
                 </div>
                 <input
+                  id="simulation-timeline-step"
+                  name="simulation-timeline-step"
                   type="range"
                   min={0}
                   max={activeEvent.timeline.length - 1}
@@ -398,10 +400,15 @@ export const SimulationLab: React.FC<SimulationLabProps> = ({
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] font-semibold text-[var(--text-secondary)]">
+              <label
+                htmlFor="simulation-target-scope"
+                className="block font-mono text-[11px] font-semibold text-[var(--text-secondary)]"
+              >
                 Target Scope
               </label>
               <select
+                id="simulation-target-scope"
+                name="simulation-target-scope"
                 value={params.targetProvince}
                 onChange={(e) =>
                   setParams((p) => ({
@@ -549,21 +556,34 @@ const SliderControl: React.FC<{
   value: number;
   onChange: (val: number) => void;
   hint: string;
-}> = ({ label, valueDisplay, min, max, step, value, onChange, hint }) => (
-  <div>
-    <div className="flex items-center justify-between font-mono text-[11px]">
-      <span className="font-medium text-[var(--text-primary)]">{label}</span>
-      <span className="font-semibold text-violet-700 dark:text-violet-300">{valueDisplay}</span>
+}> = ({ label, valueDisplay, min, max, step, value, onChange, hint }) => {
+  const controlId = `sim-${label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')}`;
+  return (
+    <div>
+      <div className="flex items-center justify-between font-mono text-[11px]">
+        <label htmlFor={controlId} className="font-medium text-[var(--text-primary)]">
+          {label}
+        </label>
+        <span className="font-semibold text-violet-700 dark:text-violet-300">{valueDisplay}</span>
+      </div>
+      <input
+        id={controlId}
+        name={controlId}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-describedby={`${controlId}-hint`}
+        className="mt-1 w-full accent-violet-600 dark:accent-violet-400"
+      />
+      <p id={`${controlId}-hint`} className="mt-0.5 text-[10px] text-[var(--text-muted)]">
+        {hint}
+      </p>
     </div>
-    <input
-      type="range"
-      min={min}
-      max={max}
-      step={step}
-      value={value}
-      onChange={(e) => onChange(Number(e.target.value))}
-      className="mt-1 w-full accent-violet-600 dark:accent-violet-400"
-    />
-    <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">{hint}</p>
-  </div>
-);
+  );
+};

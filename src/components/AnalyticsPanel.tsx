@@ -331,6 +331,8 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
             <ProvenanceBadge provenance={indicatorsProvenance} compact />
             {indicators.length > 0 && (
               <select
+                id="world-bank-indicator"
+                name="world-bank-indicator"
                 value={activeIndicator?.indicatorCode ?? ''}
                 onChange={(e) => setSelectedIndicatorCode(e.target.value)}
                 className="rounded border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2.5 py-1 font-mono text-xs text-[var(--text-primary)]"
