@@ -5,10 +5,18 @@ import {
   NavigationControl,
   Popup,
   ScaleControl,
+  setWorkerUrl,
   type GeoJSONSource,
   type MapLayerMouseEvent,
   type StyleSpecification,
 } from 'maplibre-gl';
+// Vite bundles the MapLibre worker as a hashed asset in dist/assets/ so
+// Cloudflare Pages serves it with a JS MIME type (the default derived
+// /assets/maplibre-gl-worker.mjs URL does not exist in the deployment and
+// SPA fallback returns HTML, breaking GeoJSON/vector-tile processing).
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+
+setWorkerUrl(maplibreWorkerUrl);
 import {
   ChevronLeft,
   ChevronRight,
@@ -705,15 +713,24 @@ export const ObservatoryMap: React.FC<ObservatoryMapProps> = ({
       return;
     }
 
-    const map = new MapLibreMap({
-      container: mapContainerRef.current,
-      style: buildMapStyle(darkMode),
-      center: SA_CENTER,
-      zoom: SA_OVERVIEW_ZOOM,
-      minZoom: 3.5,
-      maxZoom: 12,
-      attributionControl: false,
-    });
+    let map: MapLibreMap;
+    try {
+      map = new MapLibreMap({
+        container: mapContainerRef.current,
+        style: buildMapStyle(darkMode),
+        center: SA_CENTER,
+        zoom: SA_OVERVIEW_ZOOM,
+        minZoom: 3.5,
+        maxZoom: 12,
+        attributionControl: false,
+      });
+    } catch (err) {
+      console.error('MapLibre failed to initialise:', err);
+      setMapBootError(
+        'The satellite map could not start in this browser. The scientific layer filters on this panel and the telemetry/analytics views remain fully available.'
+      );
+      return;
+    }
     appliedDarkRef.current = darkMode;
 
     map.addControl(new NavigationControl({ showCompass: true }), 'bottom-right');
@@ -1051,7 +1068,7 @@ export const ObservatoryMap: React.FC<ObservatoryMapProps> = ({
       <div ref={mapContainerRef} className="h-full w-full" />
 
       {mapBootError && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center p-6">
+        <div className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center p-6">
           <div className="max-w-md rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)]/95 p-4 text-center shadow-sm backdrop-blur-sm">
             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{mapBootError}</p>
           </div>
